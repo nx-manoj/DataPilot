@@ -7,8 +7,7 @@ from ..utils.validation import ensure_polars
 import polars as pl
 from typing import Union
 import pandas as pd
-import base64
-import io
+import warnings
 
 def _build_correlation_heatmap_html(local_df: pl.DataFrame) -> str:
     """Renders a correlation heatmap and returns it as an interactive Plotly HTML string."""
@@ -34,8 +33,11 @@ def _build_correlation_heatmap_html(local_df: pl.DataFrame) -> str:
             title="Pearson Correlation Matrix"
         )
         fig.update_layout(margin=dict(t=40, l=10, r=10, b=10), title_x=0.5)
-        return fig.to_html(full_html=False, include_plotlyjs='cdn')
-    except Exception:
+        fig.update_layout(template="plotly_dark", height=390, paper_bgcolor="#1b2639",
+                          plot_bgcolor="#111b2b", font_color="#e2e8f0")
+        return fig.to_html(full_html=False, include_plotlyjs=False)
+    except Exception as exc:
+        warnings.warn(f"Dashboard chart omitted: {exc}", RuntimeWarning, stacklevel=2)
         return ""
 
 def _build_missing_bar_html(miss_list: list) -> str:
@@ -61,8 +63,11 @@ def _build_missing_bar_html(miss_list: list) -> str:
             margin=dict(t=40, l=10, r=10, b=10),
             title_x=0.5
         )
-        return fig.to_html(full_html=False, include_plotlyjs='cdn')
-    except Exception:
+        fig.update_layout(template="plotly_dark", height=390, paper_bgcolor="#1b2639",
+                          plot_bgcolor="#111b2b", font_color="#e2e8f0")
+        return fig.to_html(full_html=False, include_plotlyjs=False)
+    except Exception as exc:
+        warnings.warn(f"Dashboard chart omitted: {exc}", RuntimeWarning, stacklevel=2)
         return ""
 
 
@@ -73,13 +78,15 @@ def dashboard(df: Union[pd.DataFrame, pl.DataFrame], output_path: str = "datapil
     - Dataset shape, memory, and duplicate metrics
     - Data type overview table
     - Missing value table and inline bar chart
-    - Pearson correlation matrix (inline heatmap image)
+    - Pearson correlation matrix (interactive heatmap)
     - Strong positive/negative correlation pairs
 
     Args:
         df: Input DataFrame (Pandas or Polars).
         output_path: File path for the exported HTML report.
     """
+    from plotly.offline import get_plotlyjs
+
     local_df, engine = ensure_polars(df)
 
     meta = summary(local_df)
@@ -144,9 +151,7 @@ def dashboard(df: Union[pd.DataFrame, pl.DataFrame], output_path: str = "datapil
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DataPilot Analytics Dashboard</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>{get_plotlyjs() if heatmap_html or missing_bar_html else ""}</script>
     <style>
         :root {{
             --bg-color: #0f172a;

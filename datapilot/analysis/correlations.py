@@ -1,4 +1,4 @@
-from ..utils.validation import ensure_polars
+from ..utils.validation import ensure_polars, validate_number
 import polars as pl
 from typing import Union, Dict, Any, List, Tuple
 import pandas as pd
@@ -44,6 +44,7 @@ def correlation(
     still yield valid correlation values against all other numeric columns, instead
     of propagating NaN across the whole row/column.
     """
+    validate_number("threshold", threshold, fraction=True)
     local_df, original_engine = ensure_polars(df)
 
     # Filter down to only numeric columns

@@ -43,9 +43,8 @@ studio = [
     "streamlit>=1.30.0",
 ]
 docs = [
-    "mkdocs>=1.5.0",
+    "mkdocs>=1.5.0,<2",
     "mkdocs-material>=9.5.0",
-    "mkdocstrings[python]>=0.24.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -62,4 +61,3 @@ omit = ["tests/*", ".venv/*"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
-

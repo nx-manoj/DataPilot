@@ -1,4 +1,4 @@
-from ..utils.validation import ensure_polars
+from ..utils.validation import ensure_polars, is_id_column
 from ..config import get_config
 import polars as pl
 import pandas as pd
@@ -66,13 +66,13 @@ def suggest(
             })
 
         # ── Potential ID / key columns ─────────────────────────────────────────
-        if n_unique == total_rows and total_rows > 10:
+        if is_id_column(col, total_rows, n_unique, null_count):
             flagged_as_drop.add(col)
             suggestions.append({
                 "column": col,
                 "issue": "100% unique values — likely an ID or key column",
                 "severity": "🔴 HIGH",
-                "suggestion": f"Drop '{col}' — unique identifiers leak no signal and inflate dimensionality.",
+                "suggestion": f"Check whether '{col}' is an identifier before excluding it from training.",
             })
 
         # ── Constant columns ──────────────────────────────────────────────────

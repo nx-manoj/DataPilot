@@ -1,4 +1,4 @@
-from ..utils.validation import ensure_polars
+from ..utils.validation import ensure_polars, validate_number, validate_choice
 from ..config import get_config
 import polars as pl
 import pandas as pd
@@ -28,6 +28,9 @@ def outliers(
         Dict mapping column name → dict with 'count', 'percentage', 'values', 'severity'.
         Also prints a formatted report to stdout.
     """
+    validate_choice("method", method, ("iqr", "zscore", "both"))
+    validate_number("z_threshold", z_threshold)
+    validate_number("iqr_multiplier", iqr_multiplier)
     local_df, original_engine = ensure_polars(df)
     numeric_cols = [
         col for col, dtype in zip(local_df.columns, local_df.dtypes)

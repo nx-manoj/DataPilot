@@ -4,20 +4,43 @@
 [![Version](https://img.shields.io/badge/version-0.5.0-brightgreen.svg)](https://github.com/nx-manoj/DataPilot)
 [![Core Engine](https://img.shields.io/badge/Powered%20By-Polars%20%7C%20Apache%20Arrow-orange.svg)](https://pola.rs/)
 [![AI Providers](https://img.shields.io/badge/AI-Ollama%20%7C%20OpenAI%20%7C%20Gemini%20%7C%20Claude%20%7C%20Groq-purple.svg)](https://github.com/nx-manoj/DataPilot)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://img.shields.io/badge/tests-passed-success.svg)](https://github.com/nx-manoj/DataPilot)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Tests](https://github.com/nx-manoj/DataPilot/actions/workflows/tests.yml/badge.svg)](https://github.com/nx-manoj/DataPilot/actions/workflows/tests.yml)
 
-> **The only EDA library that is Polars-native, multi-provider AI-powered, and actually cleans your data.**
+> **Explore and clean pandas or Polars data with optional AI assistance.**
 
 DataPilot is an open-source Python library that automates Exploratory Data Analysis, detects data quality issues, cleans datasets, benchmarks performance, and generates intelligent AI recommendations — via Ollama (local), OpenAI, Google Gemini, Anthropic Claude, or Groq — all with minimal code.
 
 ---
 
+## Dashboard preview
+
+![DataPilot overview of 4,824 simulated retail records](docs/assets/overview.png)
+
+[Watch the 18-second dashboard tour](https://github.com/nx-manoj/DataPilot/raw/main/docs/assets/dashboard.mp4) · [Missing values](docs/assets/missing.png) · [Correlation heatmap](docs/assets/correlations.png)
+
+Generate your own report with `dp.dashboard(df, "report.html")`. The HTML file includes Plotly so charts work offline. This adds several megabytes to reports with charts.
+
+## Handling invalid options
+
+Cleaning, outlier detection and correlation analysis raise `ValueError` for unsupported options or invalid thresholds. Use fractions from 0 to 1 for `drop_null_threshold` and correlation `threshold`. Outlier multipliers and Z-score thresholds must be positive and finite.
+
+`dp.launch_studio(port=8501)` accepts ports 1 through 65535. If Streamlit is missing, it raises `ImportError`. Install Studio with `python -m pip install "datapilot-polars[studio]"`.
+
+## Hands-on examples
+
+From the repository root, run `python -m pip install . jupyterlab` and then `python -m jupyterlab examples`.
+Both notebooks use datasets bundled with scikit-learn and run offline after installation.
+
+- [Audit missing Iris measurements with pandas](examples/iris_cleaning.ipynb)
+- [Investigate a wine measurement error with Polars](examples/wine_outliers.ipynb)
+- [Reproduce the duplicate report benchmark](benchmarks/README.md)
+
 ## 🚀 Why DataPilot?
 
 | | ydata-profiling | sweetviz | dtale | **DataPilot** |
 |---|:-:|:-:|:-:|:-:|
-| Polars-native (10x faster) | ❌ | ❌ | ❌ | ✅ |
+| Polars-native | ❌ | ❌ | ❌ | ✅ |
 | Local AI (Ollama, private) | ❌ | ❌ | ❌ | ✅ |
 | Cloud AI (OpenAI/Gemini/Claude/Groq) | ❌ | ❌ | ❌ | ✅ |
 | Auto data cleaning | ❌ | ❌ | ❌ | ✅ |
@@ -203,6 +226,8 @@ result = dp.outliers(df, use_ai=True)
 
 ### `dp.auto_clean(df, drop_null_threshold=0.6, impute_strategy="auto", encode_categoricals=None, scale_numerics=None, drop_id_columns=True, drop_constant_columns=True, use_ai=False, ...)`
 
+For tables with more than 10 rows, ID detection requires complete, unique values and a name equal to `id` or ending in `_id`, `-id`, or ` id` (case-insensitive). Set `drop_id_columns=False` to disable this rule.
+
 Automatically cleans the dataset and logs changes. Enabling `use_ai=True` appends a conversational explanation of why the actions improve model quality. 
 
 Advanced ML preprocessing is now supported directly within this function:
@@ -312,7 +337,7 @@ Generates a complete, **offline-ready** HTML dashboard report containing metrics
 ## Module 12: Performance Benchmark
 
 ### `dp.benchmark(df)`
-Benchmarks DataPilot (Polars core) operations against equivalent Pandas operations.
+Times native engine operations after conversion. Summary statistics and missing-value handling can differ between engines.
 
 ---
 

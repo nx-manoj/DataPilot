@@ -6,11 +6,10 @@ from typing import Union, Dict, Any
 
 
 def benchmark(df: Union[pd.DataFrame, pl.DataFrame]) -> Dict[str, Any]:
-    """Benchmarks DataPilot (Polars) operations against equivalent Pandas operations.
+    """Benchmarks DataPilot (Polars) operations against similar Pandas operations.
 
-    Runs the same analytical operations using both engines and reports the
-    elapsed time and speedup factor, so users can see the concrete performance
-    advantage of the Polars-native architecture.
+    Times native operations after conversion. Engines may differ in their
+    handling of missing values and the statistics they report.
 
     Args:
         df: Input DataFrame (Pandas or Polars). The function will internally
@@ -48,7 +47,7 @@ def benchmark(df: Union[pd.DataFrame, pl.DataFrame]) -> Dict[str, Any]:
     # ── 2. Duplicate detection ────────────────────────────────────────────────
     t0 = time.perf_counter()
     for _ in range(10):
-        local_polars.is_duplicated().sum()
+        local_polars.height - local_polars.unique().height
     polars_ms = (time.perf_counter() - t0) / 10 * 1000
 
     t0 = time.perf_counter()
@@ -114,10 +113,8 @@ def benchmark(df: Union[pd.DataFrame, pl.DataFrame]) -> Dict[str, Any]:
     print(f"  {'Operation':<26} {'DataPilot':>12} {'Pandas':>10} {'Speedup':>10}")
     print("-" * 66)
 
-    total_speedup = 0.0
     for name, dp_ms, pd_ms in benchmarks:
         speedup = pd_ms / dp_ms if dp_ms > 0 else float("inf")
-        total_speedup += speedup
         bar = "▓" * min(int(speedup), 20)
         print(f"  {name:<26} {dp_ms:>9.2f}ms  {pd_ms:>7.2f}ms  {speedup:>7.1f}× {bar}")
         results[name] = {
@@ -126,12 +123,7 @@ def benchmark(df: Union[pd.DataFrame, pl.DataFrame]) -> Dict[str, Any]:
             "speedup":      round(speedup, 2),
         }
 
-    avg_speedup = total_speedup / len(benchmarks) if benchmarks else 1
-    print("-" * 66)
-    print(f"  {'Average Speedup':<26} {'':>12} {'':>10} {avg_speedup:>7.1f}×")
-    print("=" * 66)
-    print(f"\n  ⚡ DataPilot is on average {avg_speedup:.1f}× faster than Pandas on this dataset.")
-    print(f"  📈 Speedup grows significantly on larger datasets (1M+ rows).")
+    print("Ratios above 1 favor Polars. Conversion time is excluded.")
     print("=" * 66)
 
     return results

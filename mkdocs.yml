@@ -1,75 +1,58 @@
 site_name: DataPilot
-site_description: Your Data Science Copilot — Polars-native EDA, auto-cleaning, drift detection, and multi-provider AI insights.
-site_author: Manoj
-repo_url: https://github.com/nx-manoj/DataPilot
-repo_name: nx-manoj/DataPilot
-
+site_description: Python guides for exploring, cleaning and reporting on pandas and Polars data.
+use_directory_urls: false
 theme:
   name: material
+  font: false
+  logo: assets/mark.svg
+  favicon: assets/mark.svg
   features:
     - navigation.tabs
-    - navigation.tabs.sticky
     - navigation.sections
-    - navigation.expand
+    - navigation.footer
     - navigation.top
-    - search.suggest
     - search.highlight
-    - search.share
+    - search.suggest
     - content.code.copy
-    - content.code.annotate
   palette:
-    # Palette toggle for light mode
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: indigo
-      accent: indigo
+    - scheme: default
+      primary: custom
       toggle:
         icon: material/weather-night
-        name: Switch to dark mode
-    # Palette toggle for dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: indigo
-      accent: indigo
+        name: Use dark mode
+    - scheme: slate
+      primary: custom
       toggle:
         icon: material/weather-sunny
-        name: Switch to light mode
-
+        name: Use light mode
 plugins:
   - search
-  - mkdocstrings:
-      default_handler: python
-      handlers:
-        python:
-          paths: [.]
-          options:
-            show_source: true
-            show_root_heading: true
-            heading_level: 2
-
+  - offline
+hooks:
+  - reference.py
+extra_css:
+  - assets/docs.css
 markdown_extensions:
   - admonition
-  - pymdownx.details
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight
   - pymdownx.superfences
-  - pymdownx.highlight:
-      anchor_linenums: true
-      line_spans: __span
-      pygments_lang_class: true
-  - pymdownx.inlinehilite
-  - pymdownx.snippets
-  - pymdownx.tabbed:
-      alternate_style: true
-  - pymdownx.tasklist:
-      custom_checkbox: true
-
+  - toc:
+      permalink: true
 nav:
-  - Home: index.md
-  - Getting Started:
-      - Installation: index.md#installation
-      - Quick Start: index.md#quick-start
-  - Modules:
-      - Profiling: index.md#module-1-fast-statistical-summary
-      - Visualization: index.md#module-9-visualization-engine
-      - Machine Learning: index.md#module-10-machine-learning-diagnostics
-      - DataPilot Web Studio: index.md#module-13-datapilot-web-studio
-  - API Reference: api.md
+  - Overview: index.md
+  - Quickstart: start.md
+  - Guides:
+      - Profile and clean: clean.md
+      - Charts and dashboards: charts.md
+      - Time series and drift: drift.md
+      - Evaluate models: models.md
+      - AI providers: ai.md
+      - Performance: performance.md
+  - API reference: api.md
+  - Troubleshooting: help.md
+  - GitHub: https://github.com/nx-manoj/DataPilot
+extra:
+  polyfills:
+    - assets/iframe-worker.js

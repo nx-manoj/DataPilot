@@ -1,4 +1,4 @@
-from ..utils.validation import ensure_polars
+from ..utils.validation import ensure_polars, validate_number, validate_choice, is_id_column
 from ..config import get_config
 import polars as pl
 import pandas as pd
@@ -22,7 +22,7 @@ def auto_clean(
 
     Performs the following operations (in order):
     1. Drops constant columns (zero variance)
-    2. Drops ID-like columns (100% unique values)
+    2. Drops explicitly named ID columns with complete, unique values
     3. Drops columns exceeding the null threshold
     4. Imputes remaining numeric nulls (median or KNN)
     5. Imputes remaining categorical/string nulls with mode
@@ -35,13 +35,17 @@ def auto_clean(
         impute_strategy: 'auto', 'knn', 'median', or 'mode'.
         encode_categoricals: 'onehot', 'label', or None.
         scale_numerics: 'standard', 'minmax', or None.
-        drop_id_columns: Whether to drop columns where all values are unique (default: True).
+        drop_id_columns: Whether to drop likely identifiers such as ID or customer_id (default: True).
         drop_constant_columns: Whether to drop columns with a single unique value (default: True).
 
     Returns:
         Tuple of (cleaned_df, change_log) where change_log is a list of dicts
         describing every action taken. The returned DataFrame matches the input type.
     """
+    validate_number("drop_null_threshold", drop_null_threshold, fraction=True)
+    validate_choice("impute_strategy", impute_strategy, ("auto", "mode", "median", "knn"))
+    validate_choice("encode_categoricals", encode_categoricals, (None, "onehot", "label"))
+    validate_choice("scale_numerics", scale_numerics, (None, "standard", "minmax"))
     local_df, original_engine = ensure_polars(df)
     total_rows = local_df.height
     change_log: List[Dict[str, Any]] = []
@@ -72,18 +76,18 @@ def auto_clean(
             continue
 
         # ── 2. ID-like columns ───────────────────────────────────────────────
-        if drop_id_columns and n_unique == total_rows and total_rows > 10:
+        if drop_id_columns and is_id_column(col, total_rows, n_unique, null_ct):
             cols_to_drop.append(col)
             change_log.append({
                 "action": "DROPPED",
                 "column": col,
-                "reason": "ID/key column — 100% unique values carry no predictive signal",
+                "reason": "ID/key column — ID name and complete, unique values",
             })
             print(f"\n  🗑️  DROP   '{col}'  →  ID-like column (all {n_unique} values unique)")
             continue
 
         # ── 3. High-null columns ──────────────────────────────────────────────
-        if null_pct >= drop_null_threshold:
+        if null_ct and null_pct >= drop_null_threshold:
             cols_to_drop.append(col)
             change_log.append({
                 "action": "DROPPED",
@@ -133,7 +137,7 @@ def auto_clean(
         if null_ct == 0:
             continue
 
-        if dtype.is_numeric():
+        if dtype.is_numeric() and impute_strategy != "mode":
             if impute_strategy in ("auto", "median"):
                 median_val = clean_df[col].median()
                 if median_val is not None:
@@ -148,7 +152,7 @@ def auto_clean(
             if impute_strategy in ("auto", "mode", "knn"): # knn doesn't do strings, so we still mode impute strings
                 modes = clean_df[col].drop_nulls().mode()
                 if modes.len() > 0:
-                    mode_val = str(modes[0])
+                    mode_val = modes[0]
                     impute_exprs.append(pl.col(col).fill_null(mode_val))
                     change_log.append({
                         "action": "IMPUTED",

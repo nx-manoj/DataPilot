@@ -193,15 +193,12 @@ def diagnose(train_score, test_score, metric_name="Accuracy"):
 
 # ── Dashboard ──────────────────────────────────────────────────────────────────
 
-def dashboard(df, output_path="datapilot_report.html"):
-    """Generates a standalone, beautifully styled HTML dashboard from the dataset."""
-    from .dashboard.dashboard import dashboard as _dashboard
-    return _dashboard(df, output_path)
+from .dashboard import dashboard
 
-def launch_studio():
+def launch_studio(port=8501):
     """Launches the DataPilot Studio interface."""
     from .studio import launch_studio as _launch
-    return _launch()
+    return _launch(port=port)
 
 
 __all__ = [

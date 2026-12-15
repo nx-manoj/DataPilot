@@ -295,6 +295,7 @@ def test_suggest_detects_id_column():
     suggestions = dp.suggest(df)
     issues = [s["column"] for s in suggestions]
     assert "ID" in issues
+    assert "Score" not in issues
     assert "Age" in issues
 
 
@@ -440,3 +441,20 @@ def test_time_series_profile():
     assert report["total_rows"] == 4
     assert report["trend"] == "upward" # 100 -> 200
     assert "inferred_frequency" in report
+
+
+@pytest.mark.parametrize("frame", [pd.DataFrame, pl.DataFrame])
+def test_unique_measurements_are_preserved(frame):
+    df = frame({
+        "customer_ID": list(range(12)),
+        "salary": [1000.5 + i for i in range(12)],
+        "grid": list(range(12)),
+        "group_id": [1, 2] * 6,
+        "partial_id": list(range(11)) + [None],
+    })
+    cleaned, log = dp.auto_clean(df)
+    assert list(cleaned.columns) == ["salary", "grid", "group_id", "partial_id"]
+    assert list(cleaned["salary"]) == list(df["salary"])
+    assert [item["column"] for item in log if item["action"] == "DROPPED"] == ["customer_ID"]
+    kept, _ = dp.auto_clean(df, drop_id_columns=False)
+    assert "customer_ID" in kept.columns
