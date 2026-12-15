@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [0.5.1] - 2026-12-15
+
+- Preserve unique measurements when detecting IDs and retain numeric and boolean types during mode imputation.
+- Validate cleaning and analysis options and support custom Studio ports.
+- Embed Plotly for offline dashboard charts and support repeated exports.
+- Align duplicate counting in benchmarks and add notebooks, documentation and CI.
+
 ## [0.5.0] - 2026-07-09
 
 ### Added

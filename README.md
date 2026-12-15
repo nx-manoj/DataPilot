@@ -1,10 +1,10 @@
 # 📖 DataPilot — Your Data Science Copilot
 
 [![Python Version](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
-[![Version](https://img.shields.io/badge/version-0.5.0-brightgreen.svg)](https://github.com/nx-manoj/DataPilot)
+[![Version](https://img.shields.io/badge/version-0.5.1-brightgreen.svg)](https://github.com/nx-manoj/DataPilot)
 [![Core Engine](https://img.shields.io/badge/Powered%20By-Polars%20%7C%20Apache%20Arrow-orange.svg)](https://pola.rs/)
 [![AI Providers](https://img.shields.io/badge/AI-Ollama%20%7C%20OpenAI%20%7C%20Gemini%20%7C%20Claude%20%7C%20Groq-purple.svg)](https://github.com/nx-manoj/DataPilot)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/nx-manoj/DataPilot/blob/main/LICENSE)
 [![Tests](https://github.com/nx-manoj/DataPilot/actions/workflows/tests.yml/badge.svg)](https://github.com/nx-manoj/DataPilot/actions/workflows/tests.yml)
 
 > **Explore and clean pandas or Polars data with optional AI assistance.**
@@ -15,9 +15,9 @@ DataPilot is an open-source Python library that automates Exploratory Data Analy
 
 ## Dashboard preview
 
-![DataPilot overview of 4,824 simulated retail records](docs/assets/overview.png)
+![DataPilot overview of 4,824 simulated retail records](https://nx-manoj.github.io/DataPilot/assets/overview.png)
 
-[Watch the 18-second dashboard tour](https://github.com/nx-manoj/DataPilot/raw/main/docs/assets/dashboard.mp4) · [Missing values](docs/assets/missing.png) · [Correlation heatmap](docs/assets/correlations.png)
+[Watch the 18-second dashboard tour](https://github.com/nx-manoj/DataPilot/raw/main/docs/assets/dashboard.mp4) · [Missing values](https://nx-manoj.github.io/DataPilot/assets/missing.png) · [Correlation heatmap](https://nx-manoj.github.io/DataPilot/assets/correlations.png)
 
 Generate your own report with `dp.dashboard(df, "report.html")`. The HTML file includes Plotly so charts work offline. This adds several megabytes to reports with charts.
 
@@ -32,9 +32,9 @@ Cleaning, outlier detection and correlation analysis raise `ValueError` for unsu
 From the repository root, run `python -m pip install . jupyterlab` and then `python -m jupyterlab examples`.
 Both notebooks use datasets bundled with scikit-learn and run offline after installation.
 
-- [Audit missing Iris measurements with pandas](examples/iris_cleaning.ipynb)
-- [Investigate a wine measurement error with Polars](examples/wine_outliers.ipynb)
-- [Reproduce the duplicate report benchmark](benchmarks/README.md)
+- [Audit missing Iris measurements with pandas](https://github.com/nx-manoj/DataPilot/blob/main/examples/iris_cleaning.ipynb)
+- [Investigate a wine measurement error with Polars](https://github.com/nx-manoj/DataPilot/blob/main/examples/wine_outliers.ipynb)
+- [Reproduce the duplicate report benchmark](https://github.com/nx-manoj/DataPilot/blob/main/benchmarks/README.md)
 
 ## 🚀 Why DataPilot?
 
