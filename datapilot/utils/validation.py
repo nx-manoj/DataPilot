@@ -6,15 +6,12 @@ import pandas as pd
 from typing import Union, Tuple
 
 def ensure_polars(df: Union[pd.DataFrame, pl.DataFrame]) -> Tuple[pl.DataFrame, str]:
-    """Silently normalizes input dataframes to Polars using zero-copy Arrow memory
-
-    sharing. Tracks the original data type to prevent user friction.
-    """
+    """Normalize floating NaNs to nulls for both input engines."""
     if isinstance(df, pl.DataFrame):
-        return df, "polars"
+        return df.fill_nan(None), "polars"
     elif isinstance(df, pd.DataFrame):
         # Zero-copy conversion from Pandas to Polars via PyArrow
-        return pl.from_pandas(df), "pandas"
+        return pl.from_pandas(df, nan_to_null=True), "pandas"
     else:
         raise TypeError(
             f"Unsupported data type: {type(df)}. "

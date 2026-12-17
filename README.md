@@ -224,6 +224,21 @@ result = dp.outliers(df, use_ai=True)
 
 ## Module 6: Auto Data Cleaning
 
+For ML, split first and exclude the target. Fit once on training features to prevent leakage.
+Use the same feature names in both frames. Remove identifiers first. DataCleaner keeps
+all input features and rejects entirely missing training columns.
+
+```python
+cleaner = dp.DataCleaner(impute_strategy="median", scale_numerics="standard",
+                         encode_categoricals="onehot")
+X_train_clean = cleaner.fit_transform(X_train)
+X_test_clean = cleaner.transform(X_test)
+```
+
+Unseen strings produce all zeros with one-hot encoding or -1 with label encoding.
+Floating NaNs count as missing in both engines. For one-off exploration, use
+`auto_clean`, which learns statistics from each supplied frame.
+
 ### `dp.auto_clean(df, drop_null_threshold=0.6, impute_strategy="auto", encode_categoricals=None, scale_numerics=None, drop_id_columns=True, drop_constant_columns=True, use_ai=False, ...)`
 
 For tables with more than 10 rows, ID detection requires complete, unique values and a name equal to `id` or ending in `_id`, `-id`, or ` id` (case-insensitive). Set `drop_id_columns=False` to disable this rule.
@@ -245,7 +260,12 @@ clean_df, change_log = dp.auto_clean(df, impute_strategy="knn", encode_categoric
 
 ### `dp.compare(df_train, df_test, threshold=0.1, use_ai=False, ...)`
 
-Detects distribution shift between training and test datasets. Uses Jensen-Shannon divergence for categoricals. Enabling `use_ai=True` yields AI-suggested mitigation strategies.
+Detects distribution shift between training and test datasets. The threshold controls Jensen-Shannon divergence for categoricals.
+Numeric alerts use an absolute mean gap above 0.5 pooled standard deviations
+or a standard deviation difference above 25% of the larger spread.
+Different constants always trigger an alert. The standardized gap is undefined
+for two constants and percentage shift is undefined for zero training mean
+(both use `None` when undefined). Enabling `use_ai=True` yields AI-suggested mitigation strategies.
 
 ```python
 flags = dp.compare(df_train, df_test, use_ai=True)

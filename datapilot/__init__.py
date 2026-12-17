@@ -194,6 +194,7 @@ def diagnose(train_score, test_score, metric_name="Accuracy"):
 # ── Dashboard ──────────────────────────────────────────────────────────────────
 
 from .dashboard import dashboard
+from .cleaner import DataCleaner
 
 def launch_studio(port=8501):
     """Launches the DataPilot Studio interface."""
@@ -207,7 +208,7 @@ __all__ = [
     "configure",
     # Analysis
     "summary", "missing", "duplicates", "correlation", "analyze",
-    "suggest", "compare", "outliers", "auto_clean", "benchmark", "time_series_profile",
+    "suggest", "compare", "outliers", "DataCleaner", "auto_clean", "benchmark", "time_series_profile",
     # AI Copilot
     "ask_ai",
     # Visualization
