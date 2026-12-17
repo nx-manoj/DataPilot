@@ -83,7 +83,7 @@ def compare(
             effect = delta / pooled if pooled else None
             spread = max(tr_std, te_std)
             std_shift = abs(tr_std - te_std) / spread if spread else 0.0
-            mean_alert = effect > 0.2 if pooled else delta > 0
+            mean_alert = effect > 0.5 if pooled else delta > 0
 
             if mean_alert or std_shift > 0.25:
                 high = (effect >= 0.8 if pooled else delta > 0) or std_shift >= 0.5

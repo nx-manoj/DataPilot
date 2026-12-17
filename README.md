@@ -261,7 +261,7 @@ clean_df, change_log = dp.auto_clean(df, impute_strategy="knn", encode_categoric
 ### `dp.compare(df_train, df_test, threshold=0.1, use_ai=False, ...)`
 
 Detects distribution shift between training and test datasets. The threshold controls Jensen-Shannon divergence for categoricals.
-Numeric alerts use an absolute mean gap above 0.2 pooled standard deviations
+Numeric alerts use an absolute mean gap above 0.5 pooled standard deviations
 or a standard deviation difference above 25% of the larger spread.
 Different constants always trigger an alert. The standardized gap is undefined
 for two constants and percentage shift is undefined for zero training mean

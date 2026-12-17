@@ -37,6 +37,8 @@ def test_count_pairs_and_constant_drift():
 def test_centered_features():
     train = pl.DataFrame({"x": [-1.0, 0.0, 1.0]})
     assert dp.compare(train, train + 0.01) == []
+    assert dp.compare(train, train + 0.49) == []
+    assert dp.compare(train, train + 0.51)
     assert dp.compare(train, train * 10)
     assert dp.compare(train, train + 2)
 
