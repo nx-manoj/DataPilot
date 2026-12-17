@@ -227,7 +227,10 @@ def auto_clean(
     print("=" * 58)
 
     # Return in original format
-    result_df = clean_df.to_pandas() if original_engine == "pandas" else clean_df
+    result_df = clean_df
+    if original_engine == "pandas":
+        result_df = clean_df.to_pandas() if clean_df.width else pd.DataFrame(index=df.index)
+        result_df.index = df.index
 
     # ── Optional AI Commentary ──────────────────────────────────────────────
     if use_ai and change_log:

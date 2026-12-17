@@ -37,7 +37,7 @@ def compare(
 ) -> List[Dict[str, Any]]:
     """Detects distribution drift between a training and test/production DataFrame.
 
-    For numeric columns, compares mean, std, min, and max.
+    For numeric columns, compares standardized mean difference and relative spread.
     For categorical columns, computes Jensen-Shannon divergence on value frequencies.
     Flags columns where the distributions appear significantly different.
 
@@ -76,37 +76,38 @@ def compare(
                 continue
 
             tr_mean, te_mean = tr.mean(), te.mean()
-            tr_std,  te_std  = tr.std() or 1e-9, te.std() or 1e-9
+            tr_std, te_std = tr.std() or 0.0, te.std() or 0.0
+            delta = abs(tr_mean - te_mean)
+            pooled = math.hypot(tr_std, te_std) / math.sqrt(2)
+            # Distinct constant distributions have no finite standardized gap.
+            effect = delta / pooled if pooled else None
+            spread = max(tr_std, te_std)
+            std_shift = abs(tr_std - te_std) / spread if spread else 0.0
+            mean_alert = effect > 0.2 if pooled else delta > 0
 
-            mean_shift = abs(tr_mean - te_mean) / (abs(tr_mean) + 1e-9)
-            std_shift  = abs(tr_std - te_std)   / (abs(tr_std)  + 1e-9)
-
-            if mean_shift > 0.15 or std_shift > 0.25:
+            if mean_alert or std_shift > 0.25:
+                high = (effect >= 0.8 if pooled else delta > 0) or std_shift >= 0.5
                 flag = {
                     "column": col,
                     "type": "numeric",
-                    "severity": "🔴 HIGH" if mean_shift > 0.30 else "🟡 MEDIUM",
+                    "severity": "🔴 HIGH" if high else "🟡 MEDIUM",
                     "train_mean": round(tr_mean, 4),
                     "test_mean":  round(te_mean, 4),
-                    "mean_shift_pct": round(mean_shift * 100, 2),
+                    "mean_shift_pct": round(delta / abs(tr_mean) * 100, 2) if tr_mean else None,
+                    "standardized_mean_difference": round(effect, 4) if pooled else None,
                     "train_std": round(tr_std, 4),
                     "test_std":  round(te_std, 4),
                 }
                 drift_flags.append(flag)
                 print(f"\n  ⚠️  {col}  [{flag['severity']}]  (numeric drift)")
-                print(f"      Mean:  train={flag['train_mean']}  →  test={flag['test_mean']}  ({flag['mean_shift_pct']}% shift)")
+                print(f"      Mean:  train={flag['train_mean']}  →  test={flag['test_mean']}  (standardized gap={flag['standardized_mean_difference']})")
                 print(f"      Std:   train={flag['train_std']}  →  test={flag['test_std']}")
 
         else:
             # ── Categorical drift: JS divergence ──────────────────────────────
-            tr_counts = dict(zip(
-                train_df[col].value_counts()[col].cast(pl.Utf8).to_list(),
-                train_df[col].value_counts()["count"].to_list(),
-            ))
-            te_counts = dict(zip(
-                test_df[col].value_counts()[col].cast(pl.Utf8).to_list(),
-                test_df[col].value_counts()["count"].to_list(),
-            ))
+            # Keep each category paired with its count, including nulls.
+            tr_counts = dict(train_df[col].alias("category").value_counts().iter_rows())
+            te_counts = dict(test_df[col].alias("category").value_counts().iter_rows())
 
             jsd = _js_divergence(tr_counts, te_counts)
             if jsd > threshold:
@@ -141,7 +142,7 @@ def compare(
         flags_text = "\n".join(
             f"- {f['column']} ({f['type']}): severity={f['severity']}, "
             + (
-                f"mean shift={f.get('mean_shift_pct', 'N/A')}%"
+                f"means={f['train_mean']}, {f['test_mean']}, stds={f['train_std']}, {f['test_std']}"
                 if f["type"] == "numeric" else
                 f"JS divergence={f.get('js_divergence', 'N/A')}"
             )
